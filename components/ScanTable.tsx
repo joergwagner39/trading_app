@@ -6,14 +6,20 @@ import { fmtNum, fmtPct, fmtPrice } from "@/lib/format";
 import SignalBadge from "./SignalBadge";
 import WatchButton from "./WatchButton";
 import { useWatchlist } from "@/lib/watchlist";
+import { LightDot, LIGHT_LABEL } from "./FundamentalCard";
+import type { Light } from "@/lib/valuation";
 
-export type ColId = "weight" | "sector" | "price" | "change" | "signal" | "trend" | "rsi" | "dist200" | "dist200w" | "adx" | "perf3m" | "perf6m" | "perf12m" | "high52";
+export type ColId = "fund" | "weight" | "sector" | "price" | "change" | "signal" | "trend" | "rsi" | "dist200" | "dist200w" | "adx" | "perf3m" | "perf6m" | "perf12m" | "high52";
 
 type Col = { id: ColId; label: string; get: (r: ScanRow) => number | null; render: (r: ScanRow) => React.ReactNode; hideSm?: boolean };
 
 const tone = (v: number | null | undefined) => (v == null ? "" : v > 0 ? "pos" : v < 0 ? "neg" : "");
 
+type FundMap = Record<string, { light: Light; score: number | null; fair: number | null } | null>;
+const LIGHT_ORDER: Record<Light, number> = { grün: 3, gelb: 2, rot: 1, "keine Daten": 0 };
+
 const COLS: Record<ColId, Col> = {
+  fund: { id: "fund", label: "Fundamental", get: () => null, render: () => null },
   weight: { id: "weight", label: "Anteil im ETF", get: (r) => r.weight ?? null, render: (r) => (r.weight != null ? fmtNum(r.weight, 1) + " %" : "–") },
   sector: { id: "sector", label: "Sektor", get: () => null, render: (r) => <span className="sector">{r.sector}</span>, hideSm: true },
   price: { id: "price", label: "Kurs", get: (r) => r.metrics.price, render: (r) => fmtPrice(r.metrics.price, r.currency) },
@@ -48,6 +54,7 @@ export default function ScanTable({
   empty = "Keine Treffer.",
   removable = false,
   rowAction,
+  fund,
 }: {
   rows: ScanRow[];
   cols: ColId[];
@@ -55,18 +62,41 @@ export default function ScanTable({
   empty?: string;
   removable?: boolean;
   rowAction?: (r: ScanRow) => React.ReactNode;
+  fund?: FundMap;
 }) {
+  // Fundamental-Spalte braucht die nachgeladenen Ampeln
+  const colDef = (c: ColId): Col =>
+    c !== "fund"
+      ? COLS[c]
+      : {
+          ...COLS.fund,
+          get: (r) => {
+            const f = fund?.[r.symbol];
+            return f ? LIGHT_ORDER[f.light] * 1000 + (f.score ?? 0) : null;
+          },
+          render: (r) => {
+            const f = fund?.[r.symbol];
+            if (fund == null || !(r.symbol in fund)) return <span className="muted">…</span>;
+            if (!f) return <span className="muted">–</span>;
+            return (
+              <span className="fundcell" title={`${LIGHT_LABEL[f.light]}${f.score != null ? ` · Score ${f.score}` : ""}`}>
+                <LightDot light={f.light} /> {f.score ?? "–"}
+              </span>
+            );
+          },
+        };
   const [sort, setSort] = useState(initialSort);
   const sorted = useMemo(() => {
     const s = [...rows];
     if (sort.col === "name") s.sort((a, b) => a.name.localeCompare(b.name) * sort.dir);
     else if (sort.col === "sector") s.sort((a, b) => (a.sector.localeCompare(b.sector) || a.name.localeCompare(b.name)) * sort.dir);
     else {
-      const get = COLS[sort.col].get;
+      const get = colDef(sort.col).get;
       s.sort((a, b) => ((get(a) ?? -Infinity) - (get(b) ?? -Infinity)) * sort.dir);
     }
     return s;
-  }, [rows, sort]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, sort, fund]);
 
   const head = (id: ColId | "name", label: string, cls = "") => (
     <th className={cls} aria-sort={sort.col === id ? (sort.dir === 1 ? "ascending" : "descending") : "none"}>
@@ -85,7 +115,7 @@ export default function ScanTable({
         <thead>
           <tr>
             {head("name", "Aktie", "name")}
-            {cols.map((c) => head(c, COLS[c].label, COLS[c].hideSm ? "hide-sm" : ""))}
+            {cols.map((c) => head(c, colDef(c).label, colDef(c).hideSm ? "hide-sm" : ""))}
             {rowAction && <th className="act" aria-label="Aktionen" />}
             <th className="act" aria-label="Watchlist" />
           </tr>
@@ -100,7 +130,7 @@ export default function ScanTable({
                 </Link>
               </td>
               {cols.map((c) => (
-                <td key={c} className={`num ${COLS[c].hideSm ? "hide-sm" : ""}`}>{COLS[c].render(r)}</td>
+                <td key={c} className={`num ${colDef(c).hideSm ? "hide-sm" : ""}`}>{colDef(c).render(r)}</td>
               ))}
               {rowAction && <td className="act">{rowAction(r)}</td>}
               <td className="act">{removable ? <RemoveButton symbol={r.symbol} /> : <WatchButton symbol={r.symbol} compact />}</td>

@@ -7,6 +7,7 @@ import ScanTable from "@/components/ScanTable";
 import { fmtPct } from "@/lib/format";
 import DemoNote from "@/components/DemoNote";
 import SearchBox from "@/components/SearchBox";
+import type { Light } from "@/lib/valuation";
 import { useEffect, useState } from "react";
 
 export default function WatchlistPage() {
@@ -20,6 +21,9 @@ export default function WatchlistPage() {
   const url = wl.list.length ? `/api/scan?symbols=${encodeURIComponent(wl.list.join(","))}` : null;
   const { data, error, loading } = useJson<ScanResult>(url, 60_000);
   const rows = (data?.rows ?? []).filter((r) => wl.list.includes(r.symbol));
+  const fund = useJson<Record<string, { light: Light; score: number | null; fair: number | null } | null>>(
+    wl.list.length ? `/api/fundscores?symbols=${encodeURIComponent(wl.list.join(","))}` : null,
+  );
   const pending = wl.list.filter((s) => !rows.some((r) => r.symbol === s) && !(data?.failed ?? []).includes(s));
 
   const oversold = rows.filter((r) => r.metrics.rsi14 != null && r.metrics.rsi14 < 30);
@@ -90,9 +94,10 @@ export default function WatchlistPage() {
         data && (
           <ScanTable
             rows={rows}
-            cols={["price", "change", "signal", "trend", "rsi", "dist200", "perf3m", "perf12m"]}
+            cols={["price", "change", "signal", "fund", "trend", "rsi", "dist200", "perf3m", "perf12m"]}
             initialSort={{ col: "signal", dir: -1 }}
             removable
+            fund={fund.data}
           />
         )
       )}

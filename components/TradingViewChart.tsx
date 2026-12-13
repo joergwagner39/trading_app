@@ -36,7 +36,7 @@ export default function TradingViewChart({ symbol }: { symbol: string }) {
       theme: dark ? "dark" : "light",
       style: "1",
       locale: "de_DE",
-      backgroundColor: dark ? "#0a0c0f" : "#ffffff",
+      backgroundColor: dark ? "#161a21" : "#ffffff",
       allow_symbol_change: true,
       hide_side_toolbar: false,
       calendar: false,

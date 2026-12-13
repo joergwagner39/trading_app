@@ -9,7 +9,8 @@ const LINKS = [
   { href: "/", key: "F1", label: "Briefing", icon: "☀" },
   { href: "/watchlist", key: "F2", label: "Watchlist", icon: "★" },
   { href: "/screener", key: "F3", label: "Screener", icon: "⚲" },
-  { href: "/news", key: "F4", label: "News", icon: "▤" },
+  { href: "/sectors", key: "F4", label: "Sektoren", icon: "▦" },
+  { href: "/news", key: "F5", label: "News", icon: "▤" },
 ];
 
 /** Börsenstatus Xetra (9–17:30) und NYSE (15:30–22:00) in Berliner Zeit. */

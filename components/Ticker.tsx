@@ -1,30 +1,26 @@
 "use client";
-import Link from "next/link";
-import { useJson } from "@/lib/useJson";
-import type { Quote } from "@/lib/quotes";
-import { fmtNum, fmtPct } from "@/lib/format";
+import { fmtNum } from "@/lib/format";
+import { TV_TICKER } from "@/lib/tvsymbols";
+import TvWidget, { tvLinkConfig } from "./TvWidget";
 
-export const fmtLast = (v: number) => fmtNum(v, v < 10 ? 4 : v > 1000 ? 2 : 2);
+export const fmtLast = (v: number) => fmtNum(v, v < 10 ? 4 : 2);
 
-/** Laufende Kurszeile unter der Kopfzeile (wie im Terminal). */
+/** Laufende Kurszeile unter der Kopfzeile – Live-Kurse von TradingView. */
 export default function Ticker() {
-  const { data } = useJson<{ quotes: Quote[] }>("/api/quotes", 60_000);
-  const q = data?.quotes ?? [];
-  if (!q.length) return <div className="ticker" aria-hidden />;
-  const items = q.map((x) => (
-    <Link key={x.symbol} href={`/stock/${encodeURIComponent(x.symbol)}`} className="tick">
-      <b>{x.name}</b> {fmtLast(x.last)}{" "}
-      <span className={x.chgPct == null ? "" : x.chgPct >= 0 ? "pos" : "neg"}>
-        {x.chgPct == null ? "" : x.chgPct >= 0 ? "▲" : "▼"} {fmtPct(x.chgPct, 2)}
-      </span>
-    </Link>
-  ));
   return (
-    <div className="ticker" aria-label="Marktübersicht">
-      <div className="ticker-track">
-        <div>{items}</div>
-        <div aria-hidden>{items}</div>
-      </div>
+    <div className="ticker" aria-label="Marktübersicht (TradingView)">
+      <TvWidget
+        widget="ticker-tape"
+        config={{
+          symbols: TV_TICKER.map((s) => ({ proName: s.tv, title: s.title })),
+          showSymbolLogo: false,
+          isTransparent: true,
+          displayMode: "compact",
+          colorTheme: "dark",
+          locale: "de_DE",
+          ...tvLinkConfig(),
+        }}
+      />
     </div>
   );
 }

@@ -9,6 +9,8 @@ import DemoNote from "@/components/DemoNote";
 import Sparkline from "@/components/Sparkline";
 import { fmtLast } from "@/components/Ticker";
 import type { Quote } from "@/lib/quotes";
+import TvWidget, { tvLinkConfig } from "@/components/TvWidget";
+import { TV_MARKETS } from "@/lib/tvsymbols";
 
 const longDate = (iso: string) =>
   new Date(iso + "T12:00:00Z").toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
@@ -190,11 +192,50 @@ function MoveList({ title, items, more }: { title: string; items: Move[]; more?:
 
 function MarketMonitor({ quotes, loading }: { quotes?: Quote[]; loading: boolean }) {
   const groups = Array.from(new Set((quotes ?? []).map((q) => q.group)));
+  const [live, setLive] = useState(true);
   return (
     <section className="card monitor">
-      <h2>Marktmonitor</h2>
-      {loading && !quotes && <p className="muted">Lade Kurse…</p>}
-      {quotes && (
+      <div className="card-head">
+        <h2>Marktmonitor</h2>
+        <div className="seg">
+          <button className={live ? "on" : ""} onClick={() => setLive(true)}>Live</button>
+          <button className={!live ? "on" : ""} onClick={() => setLive(false)}>Mini-Charts (Yahoo)</button>
+        </div>
+      </div>
+      {live && (
+        <div className="tv-overview">
+        <TvWidget
+          widget="market-overview"
+          config={{
+            colorTheme: "dark",
+            dateRange: "1D",
+            showChart: true,
+            locale: "de_DE",
+            isTransparent: true,
+            showSymbolLogo: false,
+            showFloatingTooltip: true,
+            width: "100%",
+            height: "100%",
+            plotLineColorGrowing: "rgba(34, 197, 94, 1)",
+            plotLineColorFalling: "rgba(240, 82, 82, 1)",
+            gridLineColor: "rgba(38, 44, 54, 0)",
+            scaleFontColor: "rgba(143, 153, 168, 1)",
+            belowLineFillColorGrowing: "rgba(34, 197, 94, 0.12)",
+            belowLineFillColorFalling: "rgba(240, 82, 82, 0.12)",
+            belowLineFillColorGrowingBottom: "rgba(34, 197, 94, 0)",
+            belowLineFillColorFallingBottom: "rgba(240, 82, 82, 0)",
+            symbolActiveColor: "rgba(129, 140, 248, 0.15)",
+            tabs: Object.entries(TV_MARKETS).map(([title, list]) => ({
+              title,
+              symbols: list.map((x) => ({ s: x.tv, d: x.title })),
+            })),
+            ...tvLinkConfig(),
+          }}
+        />
+        </div>
+      )}
+      {!live && loading && !quotes && <p className="muted">Lade Kurse…</p>}
+      {!live && quotes && (
         <div className="table-wrap flat">
           <table className="scan dense">
             <thead>
@@ -241,7 +282,7 @@ function Heatmap({ title, items }: { title: string; items: Move[] }) {
   const bg = (v: number | null) => {
     const x = Math.max(-1, Math.min(1, (v ?? 0) / 2.5));
     const a = 0.18 + Math.abs(x) * 0.72;
-    return x >= 0 ? `rgb(31 209 111 / ${a})` : `rgb(255 77 77 / ${a})`;
+    return x >= 0 ? `rgb(34 197 94 / ${a})` : `rgb(240 82 82 / ${a})`;
   };
   return (
     <section className="card" style={{ marginBottom: 0 }}>

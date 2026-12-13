@@ -1,24 +1,28 @@
 :root {
-  /* Terminal-Stil: immer dunkel, Orange als Akzent, Monospace */
-  --bg: #000000;
-  --surface: #0a0c0f;
-  --surface-2: #15181d;
-  --border: #23272e;
-  --text: #e8e6e3;
-  --text-2: #8b919a;
-  --accent: #ff9f1a;
-  --accent-2: #ffb84d;
-  --up: #1fd16f;
-  --down: #ff4d4d;
-  --flat: #ffcc00;
-  --up-bg: #0b2a17;
-  --down-bg: #2e0f0f;
-  --flat-bg: #2b2408;
-  --sma50: #ffb84d;
-  --sma200: #4da3ff;
-  --radius: 2px;
+  /* Terminal-Aufbau mit ruhigen Farben */
+  --bg: #0e1116;
+  --surface: #161a21;
+  --surface-2: #1d222b;
+  --panel-head: #1a1f27;
+  --row-alt: #13171d;
+  --row-hover: #222833;
+  --border: #262c36;
+  --text: #e8ebf0;
+  --text-2: #8f99a8;
+  --accent: #818cf8;
+  --accent-2: #a5b4fc;
+  --on-accent: #0e1116;
+  --up: #22c55e;
+  --down: #f05252;
+  --flat: #eab308;
+  --up-bg: #12301f;
+  --down-bg: #3a1618;
+  --flat-bg: #33290b;
+  --sma50: #fbbf24;
+  --sma200: #60a5fa;
+  --radius: 4px;
   --shadow: none;
-  --mono: "JetBrains Mono", "IBM Plex Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   color-scheme: dark;
 }
 
@@ -27,7 +31,7 @@ html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font: 13px/1.45 var(--mono);
+  font: 14px/1.5 var(--font);
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
@@ -408,8 +412,8 @@ button.chip::before { display: none; }
 .prob-details .table-wrap { overflow-x: auto; }
 
 /* ================= Terminal-Stil ================= */
-::selection { background: var(--accent); color: #000; }
-h1 { font-size: 1.15rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); font-weight: 700; }
+::selection { background: var(--accent); color: var(--on-accent); }
+h1 { font-size: 1.35rem; letter-spacing: -0.01em; color: var(--text); font-weight: 700; }
 h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
 h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 .page { max-width: 1600px; padding: 12px 16px; }
@@ -418,43 +422,40 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 .disclaimer { max-width: 1600px; padding: 8px 16px 24px; font-size: 0.7rem; }
 
 /* Kopfzeile */
-.topbar { gap: 14px; padding: 6px 12px; padding-top: max(6px, env(safe-area-inset-top)); background: #000; backdrop-filter: none; border-bottom: 1px solid var(--accent); }
+.topbar { gap: 14px; padding: 6px 12px; padding-top: max(6px, env(safe-area-inset-top)); background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--accent); }
 .brand { gap: 0; font-size: 0.85rem; letter-spacing: 0.1em; }
-.brand-mark { background: var(--accent); color: #000; padding: 2px 6px; margin-right: 8px; font-weight: 800; }
+.brand-mark { background: var(--accent); color: var(--on-accent); padding: 2px 6px; margin-right: 8px; font-weight: 800; }
 .toplinks { gap: 2px; }
 .toplinks a { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 0; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; color: var(--text-2); border: 1px solid transparent; }
 .toplinks a:hover { background: var(--surface-2); color: var(--accent); }
-.toplinks a.on { background: var(--accent); color: #000; font-weight: 700; }
+.toplinks a.on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .toplinks kbd { font: inherit; font-size: 0.68rem; color: var(--accent); }
-.toplinks a.on kbd { color: #000; }
+.toplinks a.on kbd { color: var(--on-accent); }
 .search { width: min(520px, 100%); margin-left: 8px; }
 .search::before { content: ">"; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--accent); font-weight: 700; pointer-events: none; }
 .search input { border-radius: 0; padding: 5px 10px 5px 22px; background: var(--surface); border-color: var(--border); font-size: 0.8rem; color: var(--accent-2); }
-.search input::placeholder { color: #5c6168; }
+.search input::placeholder { color: #6b7482; }
 .search input:focus { border-color: var(--accent); }
-.search-results { border-radius: 0; border-color: var(--accent); background: #050607; }
+.search-results { border-radius: 0; border-color: var(--accent); background: var(--surface); }
 .search-results li { border-radius: 0; }
-.search-results li.on { background: var(--accent); color: #000; }
-.search-results li.on span, .search-results li.on small { color: #000; }
+.search-results li.on { background: var(--accent); color: var(--on-accent); }
+.search-results li.on span, .search-results li.on small { color: var(--on-accent); }
 .status { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 0.72rem; color: var(--text-2); white-space: nowrap; }
-.status span { color: #5c6168; }
+.status span { color: #6b7482; }
 .status span.open { color: var(--up); }
 .status time { color: var(--accent); font-weight: 700; font-size: 0.85rem; }
 
-/* Laufende Kurszeile */
-.ticker { position: sticky; top: 37px; z-index: 19; height: 24px; overflow: hidden; background: #050607; border-bottom: 1px solid var(--border); font-size: 0.74rem; }
-.ticker-track { display: flex; width: max-content; animation: ticker 90s linear infinite; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
-.ticker-track > div { display: flex; }
-.tick { display: inline-flex; gap: 6px; align-items: center; padding: 3px 14px; border-right: 1px solid var(--border); white-space: nowrap; }
-.tick b { color: var(--accent); font-weight: 600; }
-.tick:hover { background: var(--surface-2); }
-@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } .ticker { overflow-x: auto; } }
+/* Laufende Kurszeile (TradingView-Ticker) */
+.ticker { position: sticky; top: 37px; z-index: 19; height: 46px; overflow: hidden; background: var(--surface); border-bottom: 1px solid var(--border); }
+.ticker .tradingview-widget-container, .ticker iframe { height: 46px !important; }
+/* Transparente TradingView-iframes: gleiches Farbschema wie ihr Inhalt, sonst malt der Browser Weiß dahinter */
+.tradingview-widget-container iframe { color-scheme: light; }
+.tv-overview { height: 640px; }
+.tv-overview > .tradingview-widget-container, .tv-overview iframe { height: 100% !important; }
 
 /* Panels */
 .card { border-radius: 0; padding: 0 10px 10px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); }
-.card > h2:first-child, .card > .card-head:first-child { margin: 0 -10px 10px; padding: 4px 10px; background: #111317; border-bottom: 1px solid var(--border); }
+.card > h2:first-child, .card > .card-head:first-child { margin: 0 -10px 10px; padding: 4px 10px; background: var(--panel-head); border-bottom: 1px solid var(--border); }
 .card > h2:first-child, .card > .card-head:first-child h2 { color: var(--accent); font-size: 0.72rem; }
 .card > h2:first-child::before, .card > .card-head:first-child h2::before { content: "▌"; color: var(--accent); margin-right: 6px; }
 .card > .card-head:first-child { display: flex; align-items: center; min-height: 26px; }
@@ -468,23 +469,23 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
 .badge { border-radius: 0; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 1px 6px; }
 .action { border-radius: 0; text-transform: uppercase; font-size: 0.72rem; }
-.action.aufstocken { color: #000; }
+.action.aufstocken { color: var(--on-accent); }
 .seg { padding: 0; background: none; border: 1px solid var(--border); }
 .seg button { font-size: 0.72rem; text-transform: uppercase; padding: 3px 10px; }
-.seg button.on { background: var(--accent); color: #000; box-shadow: none; }
+.seg button.on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .chip.on { border-color: var(--accent); }
 
 /* Tabellen dicht wie im Terminal */
 .table-wrap { border-radius: 0; background: var(--surface); }
 .table-wrap.flat { border: 0; }
 .scan th, .scan td { padding: 4px 8px; font-size: 0.8rem; }
-.scan th { font-size: 0.66rem; color: var(--accent-2); background: #111317; }
-.scan tbody tr:nth-child(even) { background: #0d0f12; }
-.scan tbody tr:hover { background: #1c1f25; }
+.scan th { font-size: 0.66rem; color: var(--accent-2); background: var(--panel-head); }
+.scan tbody tr:nth-child(even) { background: var(--row-alt); }
+.scan tbody tr:hover { background: var(--row-hover); }
 .scan .name a { flex-direction: row; gap: 8px; align-items: baseline; }
 .scan .name b { color: var(--accent-2); }
 .scan .name span { font-size: 0.72rem; }
-.scan tr.group td { text-align: left; color: var(--accent); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; background: #111317; padding: 3px 8px; }
+.scan tr.group td { text-align: left; color: var(--accent); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.08em; background: var(--panel-head); padding: 3px 8px; }
 .spark { display: block; margin-left: auto; }
 .meter .bar { border-radius: 0; height: 5px; }
 .meter .bar i { border-radius: 0; }
@@ -492,7 +493,7 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 /* Tabs */
 .tabs { gap: 0; border-bottom: 1px solid var(--accent); }
 .tabs button { text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; padding: 5px 12px; border-bottom: 0; margin-bottom: 0; }
-.tabs button.on { background: var(--accent); color: #000; }
+.tabs button.on { background: var(--accent); color: var(--on-accent); }
 .filters label { font-size: 0.75rem; text-transform: uppercase; }
 .filters select { padding: 3px 8px; font-size: 0.78rem; }
 
@@ -513,18 +514,18 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 .heatmap a:hover { outline: 1px solid var(--accent); }
 .moves li { padding: 3px 0; font-size: 0.8rem; }
 .moves a b { color: var(--accent-2); }
-.eday { background: #0d0f12; border: 1px solid var(--border); padding: 6px 10px; }
+.eday { background: var(--row-alt); border: 1px solid var(--border); padding: 6px 10px; }
 .eday.today { outline: 0; border-color: var(--accent); }
 .eday h3 { color: var(--accent); font-size: 0.75rem; text-transform: uppercase; }
 .erows li { padding: 3px 0; font-size: 0.78rem; }
 .erows li.wl .ename b { color: var(--accent); }
 
 /* Aktienseite */
-.stock-head h1 { font-size: 1.2rem; }
+.stock-head h1 { font-size: 1.45rem; }
 .price { font-size: 1.3rem; color: var(--text); }
 .kpis dt, .facts dt { text-transform: uppercase; font-size: 0.66rem; letter-spacing: 0.06em; color: var(--accent-2); }
 .prob-bar { border-radius: 0; }
-.prob-bar span { color: #000; }
+.prob-bar span { color: var(--on-accent); }
 .news img { border-radius: 0; }
 .ntag { border-radius: 0; }
 
@@ -538,8 +539,21 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
   .brand-mark { margin-right: 0; }
   .search { margin-left: 0; }
   .ticker { top: 35px; }
+  .tv-overview { height: 560px; }
   .page { padding: 10px; }
-  .bottomnav { background: #000; border-top: 1px solid var(--accent); backdrop-filter: none; }
+  .bottomnav { background: var(--bg); border-top: 1px solid var(--accent); backdrop-filter: none; }
   .bottomnav a { text-transform: uppercase; font-size: 0.66rem; }
-  .bottomnav a.on { color: #000; background: var(--accent); }
+  .bottomnav a.on { color: var(--on-accent); background: var(--accent); }
+}
+
+/* Sektoren */
+.filters .seg { flex-wrap: wrap; }
+.heatmap.big { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.heatmap.big a { min-height: 72px; }
+.heatmap.big a b:last-child { font-size: 1.05rem; }
+.heatmap .sym, .sbars .sym { font-weight: 700; margin-right: 4px; }
+.sbars .sym { color: var(--accent-2); }
+.sector-top { margin-bottom: 10px; }
+@media (max-width: 640px) {
+  .bottomnav a { font-size: 0.6rem; }
 }

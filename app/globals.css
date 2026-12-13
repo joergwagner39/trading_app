@@ -580,3 +580,8 @@ a.ext:hover { text-decoration: underline; }
 .chart-box { position: relative; }
 .chart-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 280px; padding: 6px 9px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.78rem; line-height: 1.4; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
 button.chip.chip-text::before { display: none; }
+
+/* Geräte-Sync */
+.btn.sync-ok { color: var(--up); border-color: color-mix(in srgb, var(--up) 50%, var(--border)); }
+.btn.sync-bad { color: var(--flat); }
+.sync-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: 0.06em; color: var(--accent-2); }

@@ -17,7 +17,7 @@ export type Poly = { pts: { i: number; p: number }[]; color: string; width?: num
 export type HLine = { from: number; to: number; p: number; color: string; width?: number; dashed?: boolean; label?: string };
 export type Tag = { i: number; p: number; text: string; color: string; below?: boolean };
 
-export type OverlayData = { rects: Rect[]; polys: Poly[]; hlines: HLine[]; tags: Tag[]; autoscale: [number, number] | null; labelBg?: string };
+export type OverlayData = { rects: Rect[]; polys: Poly[]; hlines: HLine[]; tags: Tag[]; autoscale: [number, number] | null; labelBg?: string; showLabels?: boolean };
 
 export class OverlayPrimitive implements ISeriesPrimitive<Time> {
   private chart: IChartApi | null = null;
@@ -44,6 +44,25 @@ export class OverlayPrimitive implements ISeriesPrimitive<Time> {
   setData(d: OverlayData) {
     this.data = d;
     this.requestUpdate?.();
+  }
+  /** Beschriftungen der Linien/Zonen/Muster unter dem Mauszeiger (für den Tooltip). */
+  hit(px: number, py: number): { text: string; color: string }[] {
+    if (!this.chart || !this.series) return [];
+    const out: { text: string; color: string }[] = [];
+    for (const l of this.data.hlines) {
+      const x1 = this.x(l.from), x2 = this.x(l.to), y = this.y(l.p);
+      if (l.label && x1 != null && x2 != null && y != null && px >= x1 - 4 && px <= x2 + 4 && Math.abs(py - y) <= 6) out.push({ text: l.label, color: l.color });
+    }
+    for (const r of this.data.rects) {
+      const x1 = this.x(r.from), x2 = this.x(r.to), y1 = this.y(r.hi), y2 = this.y(r.lo);
+      if (r.label && x1 != null && x2 != null && y1 != null && y2 != null && px >= x1 && px <= x2 && py >= y1 - 4 && py <= Math.max(y2, y1 + 2) + 4)
+        out.push({ text: r.label, color: r.labelColor ?? r.stroke ?? "#888" });
+    }
+    for (const t of this.data.tags) {
+      const x = this.x(t.i), y = this.y(t.p);
+      if (x != null && y != null && Math.abs(px - x) <= 30 && Math.abs(py - (t.below ? y + 14 : y - 14)) <= 14) out.push({ text: t.text, color: t.color });
+    }
+    return out.slice(0, 4);
   }
   paneViews() {
     return this.views;
@@ -108,7 +127,7 @@ export class OverlayPrimitive implements ISeriesPrimitive<Time> {
           ctx.setLineDash(r.dashed ? [5, 4] : []);
           ctx.strokeRect(x1, y1, x2 - x1, h);
         }
-        if (r.label) {
+        if (r.label && this.data.showLabels !== false) {
           const right = r.labelAlign !== "left";
           const lx = right ? Math.min(x2, mediaSize.width) - 4 : Math.max(x1, 0) + 4;
           const txt = r.label;
@@ -146,7 +165,7 @@ export class OverlayPrimitive implements ISeriesPrimitive<Time> {
         ctx.moveTo(x1, y);
         ctx.lineTo(x2, y);
         ctx.stroke();
-        if (l.label) {
+        if (l.label && this.data.showLabels !== false) {
           const txt = l.label;
           const col = l.color;
           pending.push(() => label(txt, Math.max(x1, 0) + 4, y - 8, "left", col));
@@ -156,7 +175,7 @@ export class OverlayPrimitive implements ISeriesPrimitive<Time> {
       ctx.setLineDash([]);
       // wichtigste Beschriftungen zuerst (Ziele, nächste Zonen) → die bekommen ihren Platz
       pending.forEach((f) => f());
-      for (const t of this.data.tags) {
+      for (const t of this.data.showLabels === false ? [] : this.data.tags) {
         const x = this.x(t.i);
         const y = this.y(t.p);
         if (x == null || y == null) continue;

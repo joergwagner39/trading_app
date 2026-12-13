@@ -44,12 +44,23 @@ export default function StockChart({ candles, analysis }: { candles: Candle[]; a
   const [theme, setTheme] = useState(0);
   const overlayRef = useRef<OverlayPrimitive | null>(null);
   const [layers, setLayers] = useState<Layers>(DEFAULT_LAYERS);
+  // Texte im Chart standardmäßig aus – Details erscheinen beim Darüberfahren
+  const [labels, setLabels] = useState(false);
+  const [tip, setTip] = useState<{ x: number; y: number; items: { text: string; color: string }[] } | null>(null);
   useEffect(() => {
     try {
       const s = localStorage.getItem("chart.layers.v1");
       if (s) setLayers({ ...DEFAULT_LAYERS, ...JSON.parse(s) });
+      setLabels(localStorage.getItem("chart.labels.v1") === "1");
     } catch {}
   }, []);
+  const toggleLabels = () =>
+    setLabels((v) => {
+      try {
+        localStorage.setItem("chart.labels.v1", v ? "0" : "1");
+      } catch {}
+      return !v;
+    });
   const toggle = (k: keyof Layers) =>
     setLayers((l) => {
       const n = { ...l, [k]: !l[k] };
@@ -113,6 +124,12 @@ export default function StockChart({ candles, analysis }: { candles: Candle[]; a
     for (const [p, c] of [[70, down], [30, up]] as const)
       rs.createPriceLine({ price: p, color: c, lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: "" });
     chart.panes()[1]?.setHeight(110);
+    chart.subscribeCrosshairMove((p) => {
+      const o = overlayRef.current;
+      if (!p.point || !o || p.paneIndex !== 0) return setTip(null);
+      const items = o.hit(p.point.x, p.point.y);
+      setTip(items.length ? { x: p.point.x, y: p.point.y, items } : null);
+    });
 
     return () => {
       chart.remove();
@@ -138,9 +155,9 @@ export default function StockChart({ candles, analysis }: { candles: Candle[]; a
   }, [range, sig, theme]);
 
   useEffect(() => {
-    if (overlayRef.current && analysis) overlayRef.current.setData(buildOverlay(analysis, candles.length, layers, css("--surface") + "d9"));
+    if (overlayRef.current && analysis) overlayRef.current.setData({ ...buildOverlay(analysis, candles.length, layers, css("--surface") + "d9"), showLabels: labels });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [analysis, layers, sig, theme]);
+  }, [analysis, layers, labels, sig, theme]);
 
   return (
     <div className="chart-wrap">
@@ -167,9 +184,21 @@ export default function StockChart({ candles, analysis }: { candles: Candle[]; a
               {label}
             </label>
           ))}
+          <button className={`chip chip-text ${labels ? "on" : ""}`} onClick={toggleLabels} aria-pressed={labels} title="Beschriftungen im Chart ein-/ausblenden">
+            Aa Beschriftung
+          </button>
         </div>
       )}
-      <div ref={el} className="chart" />
+      <div className="chart-box">
+        <div ref={el} className="chart" />
+        {tip && !labels && (
+          <div className="chart-tip" style={{ left: tip.x > (el.current?.clientWidth ?? 0) - 300 ? Math.max(0, tip.x - 294) : tip.x + 14, top: tip.y + 14 }} role="tooltip">
+            {tip.items.map((t, i) => (
+              <div key={i} style={{ color: t.color }}>{t.text}</div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

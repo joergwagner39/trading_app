@@ -575,3 +575,8 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 .titlenews .filters { margin-bottom: 6px; }
 a.ext { color: var(--accent-2); }
 a.ext:hover { text-decoration: underline; }
+
+/* Chart: Details beim Darüberfahren statt Text im Chart */
+.chart-box { position: relative; }
+.chart-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 280px; padding: 6px 9px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.78rem; line-height: 1.4; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+button.chip.chip-text::before { display: none; }

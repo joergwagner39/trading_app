@@ -332,7 +332,7 @@ export type FeedItem = NewsItem & { tags: string[] };
 export async function getNewsFeed(watch: string[]): Promise<{ items: FeedItem[]; demo: boolean }> {
   const sources = [
     ...["^GDAXI", "^GSPC", "^IXIC"].map((s) => ({ s, tag: "Markt" })),
-    ...watch.slice(0, 20).map((s) => ({ s, tag: s })),
+    ...watch.slice(0, 40).map((s) => ({ s, tag: s })),
   ];
   const lists = await mapLimit(sources, 6, async ({ s, tag }) => {
     try {

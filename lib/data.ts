@@ -58,7 +58,7 @@ export type SearchHit = { symbol: string; name: string; exchange: string; type: 
 // --- einfacher In-Memory-Cache ------------------------------------------------
 const cache = new Map<string, { at: number; value: unknown }>();
 const inflight = new Map<string, Promise<unknown>>();
-async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value as T;
   if (inflight.has(key)) return inflight.get(key) as Promise<T>;
@@ -216,4 +216,20 @@ function demoNews(symbol: string): NewsItem[] {
       time: new Date(now - i * 9 * 3600_000).toISOString(),
     }),
   );
+}
+
+/** Yahoo-Nachrichtensuche zu einem beliebigen Suchbegriff (z. B. Firmenname). */
+export async function searchNews(query: string, count = 20): Promise<NewsItem[]> {
+  return cached(`ns:${query}:${count}`, 10 * 60_000, async () => {
+    if (DEMO) return demoNews(query);
+    const res = await yf.search(query, { newsCount: count, quotesCount: 0 });
+    return (res.news ?? []).map((n) => ({
+      id: n.uuid,
+      title: n.title,
+      publisher: n.publisher,
+      link: n.link,
+      time: new Date(n.providerPublishTime).toISOString(),
+      thumbnail: n.thumbnail?.resolutions?.find((r) => r.width <= 200)?.url ?? n.thumbnail?.resolutions?.[0]?.url,
+    }));
+  });
 }

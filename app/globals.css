@@ -567,3 +567,11 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 .tvsync .steps { margin: 0 0 10px; padding-left: 18px; }
 .tvsync .symlist { word-break: break-word; margin-top: 8px; }
 .btn:disabled { opacity: 0.5; cursor: default; }
+
+/* News zu Watchlist-Titeln */
+.titlenews { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.titlenews-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.titlenews-head b { font-size: 1rem; }
+.titlenews .filters { margin-bottom: 6px; }
+a.ext { color: var(--accent-2); }
+a.ext:hover { text-decoration: underline; }

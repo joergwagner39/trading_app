@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 // Yahoo-Suffix → TradingView-Börsenpräfix
 const EXCHANGES: Record<string, string> = {
@@ -18,15 +18,7 @@ export function toTradingViewSymbol(yahoo: string): string {
 
 export default function TradingViewChart({ symbol }: { symbol: string }) {
   const el = useRef<HTMLDivElement>(null);
-  const [dark, setDark] = useState(true);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    setDark(mq.matches);
-    const on = () => setDark(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
+  const dark = true; // Terminal-Stil: immer dunkel
 
   useEffect(() => {
     const host = el.current;
@@ -44,7 +36,7 @@ export default function TradingViewChart({ symbol }: { symbol: string }) {
       theme: dark ? "dark" : "light",
       style: "1",
       locale: "de_DE",
-      backgroundColor: dark ? "#161a21" : "#ffffff",
+      backgroundColor: dark ? "#0a0c0f" : "#ffffff",
       allow_symbol_change: true,
       hide_side_toolbar: false,
       calendar: false,

@@ -94,7 +94,7 @@ export default function WatchlistPage() {
         data && (
           <ScanTable
             rows={rows}
-            cols={["price", "change", "signal", "fund", "trend", "rsi", "dist200", "perf3m", "perf12m"]}
+            cols={["price", "change", "signal", "p20", "fund", "trend", "rsi", "dist200", "perf3m", "perf12m"]}
             initialSort={{ col: "signal", dir: -1 }}
             removable
             fund={fund.data}

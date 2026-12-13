@@ -8,7 +8,7 @@ import ScanTable from "@/components/ScanTable";
 import DemoNote from "@/components/DemoNote";
 import { useWatchlist } from "@/lib/watchlist";
 
-type Tab = "trend" | "sma200" | "sma200w" | "rsi";
+type Tab = "trend" | "sma200" | "sma200w" | "rsi" | "chance";
 type Source = UniverseId | "watchlist";
 
 const TABS: { id: Tab; label: string; desc: string }[] = [
@@ -16,6 +16,7 @@ const TABS: { id: Tab; label: string; desc: string }[] = [
   { id: "sma200", label: "An der 200-Tage-Linie", desc: "Aktien, die bis zu ±{band} % um ihre 200-Tage-Linie notieren – oft wichtige Unterstützung bzw. Widerstand." },
   { id: "sma200w", label: "An der 200-Wochen-Linie", desc: "Aktien, die bis zu ±{band200w} % um ihre 200-Wochen-Linie notieren – sehr langfristige Unterstützung, oft gute Einstiegszone bei Qualitätsaktien. Benötigt knapp 4 Jahre Kurshistorie." },
   { id: "rsi", label: "RSI unter 30", desc: "Überverkaufte Aktien (RSI 14 unter {rsi}). Besonders interessant, wenn der langfristige Trend (über SMA 200) intakt ist." },
+  { id: "chance", label: "Muster-Chance", desc: "Erkannte Chartmuster, Kerzen und Unterstützungen der letzten 5 Tage, kombiniert zur historischen Wahrscheinlichkeit, dass der Kurs in 20 (bzw. 10) Handelstagen höher steht. Statistik über 10 Jahre – keine Prognose." },
 ];
 
 export default function ScreenerPage() {
@@ -66,6 +67,7 @@ export default function ScreenerPage() {
   if (tab === "trend") rows = all.filter((r) => !onlyUp || (r.metrics.distSma200Pct ?? -1) > 0);
   if (tab === "sma200") rows = all.filter((r) => r.metrics.distSma200Pct != null && Math.abs(r.metrics.distSma200Pct) <= band);
   if (tab === "sma200w") rows = all.filter((r) => r.metrics.distSma200wPct != null && Math.abs(r.metrics.distSma200wPct) <= band200w);
+  if (tab === "chance") rows = all.filter((r) => r.p20 != null && (!onlyUp || (r.metrics.distSma200Pct ?? -1) > 0));
   if (tab === "rsi") rows = all.filter((r) => r.metrics.rsi14 != null && r.metrics.rsi14 < rsiMax && (!onlyUp || (r.metrics.distSma200Pct ?? -1) > 0));
 
   const t = TABS.find((x) => x.id === tab)!;
@@ -186,6 +188,12 @@ export default function ScreenerPage() {
                 <button className="btn small" onClick={() => (setHoldingsOf(r.symbol), window.scrollTo({ top: 0 }))}>Aktien →</button>
               ) : undefined} rows={rows} cols={[...(holdingsOf && loaded.some((r) => r.weight != null) ? (["weight"] as const) : []), "sector", "price", "rsi", "dist200", "signal", "change", "perf3m"]} initialSort={{ col: "rsi", dir: 1 }}
               empty={`Aktuell keine Aktie mit RSI unter ${rsiMax}.`} />
+          )}
+          {tab === "chance" && (
+            <ScanTable rowAction={!holdingsOf && (source === "etf" || source === "etfeu") ? (r) => (
+                <button className="btn small" onClick={() => (setHoldingsOf(r.symbol), window.scrollTo({ top: 0 }))}>Aktien →</button>
+              ) : undefined} rows={rows} cols={[...(holdingsOf && loaded.some((r) => r.weight != null) ? (["weight"] as const) : []), "sector", "price", "p20", "p10", "signal", "rsi", "trend", "perf3m"]} initialSort={{ col: "p20", dir: -1 }}
+              empty="Zu wenig Kurshistorie für die Musterstatistik (mind. ein Jahr nötig)." />
           )}
         </>
       )}

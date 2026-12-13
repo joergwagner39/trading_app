@@ -11,6 +11,7 @@ import {
   weeklySma,
 } from "./indicators.ts";
 import { detectPatterns, type Patterns } from "./patterns.ts";
+import { probability, type Probability } from "./probability.ts";
 
 export type Signal = "stark-bullisch" | "bullisch" | "neutral" | "bärisch" | "stark-bärisch";
 export type Action = "aufstocken" | "halten" | "abwarten" | "nicht-aufstocken";
@@ -55,6 +56,7 @@ export type Analysis = {
   stopLoss: number | null;
   metrics: Metrics;
   patterns: Patterns;
+  prob: Probability | null; // Wahrscheinlichkeit steigender Kurse aus der Musterstatistik
 };
 
 /** Fasst Tageskerzen zu Wochen- bzw. Monatsschlusskursen zusammen. */
@@ -202,7 +204,7 @@ export function analyze(candles: Candle[]): Analysis {
 
   const patterns = detectPatterns(candles);
   const { action, actionText, buyZones, stopLoss } = buyAdvice(candles, m, score, patterns);
-  return { signal, score, reasons, action, actionText, buyZones, stopLoss, metrics: m, patterns };
+  return { signal, score, reasons, action, actionText, buyZones, stopLoss, metrics: m, patterns, prob: probability(candles) };
 }
 
 function buyAdvice(candles: Candle[], m: Metrics, score: number, pat: Patterns) {

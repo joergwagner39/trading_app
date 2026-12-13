@@ -8,8 +8,9 @@ import WatchButton from "./WatchButton";
 import { useWatchlist } from "@/lib/watchlist";
 import { LightDot, LIGHT_LABEL } from "./FundamentalCard";
 import type { Light } from "@/lib/valuation";
+import { STATS } from "@/lib/probability";
 
-export type ColId = "fund" | "weight" | "sector" | "price" | "change" | "signal" | "trend" | "rsi" | "dist200" | "dist200w" | "adx" | "perf3m" | "perf6m" | "perf12m" | "high52";
+export type ColId = "fund" | "weight" | "sector" | "price" | "change" | "signal" | "trend" | "rsi" | "dist200" | "dist200w" | "adx" | "perf3m" | "perf6m" | "perf12m" | "high52" | "p20" | "p10";
 
 type Col = { id: ColId; label: string; get: (r: ScanRow) => number | null; render: (r: ScanRow) => React.ReactNode; hideSm?: boolean };
 
@@ -44,6 +45,8 @@ const COLS: Record<ColId, Col> = {
   perf3m: { id: "perf3m", label: "3 M", get: (r) => r.metrics.perf3m, render: (r) => <span className={tone(r.metrics.perf3m)}>{fmtPct(r.metrics.perf3m, 0)}</span>, hideSm: true },
   perf6m: { id: "perf6m", label: "6 M", get: (r) => r.metrics.perf6m, render: (r) => <span className={tone(r.metrics.perf6m)}>{fmtPct(r.metrics.perf6m, 0)}</span>, hideSm: true },
   perf12m: { id: "perf12m", label: "12 M", get: (r) => r.metrics.perf12m, render: (r) => <span className={tone(r.metrics.perf12m)}>{fmtPct(r.metrics.perf12m, 0)}</span>, hideSm: true },
+  p20: { id: "p20", label: "Chance ↑ 20T", get: (r) => r.p20 ?? null, render: (r) => <ProbCell p={r.p20} base={STATS.horizons["20"].base} /> },
+  p10: { id: "p10", label: "Chance ↑ 10T", get: (r) => r.p10 ?? null, render: (r) => <ProbCell p={r.p10} base={STATS.horizons["10"].base} />, hideSm: true },
   high52: { id: "high52", label: "vom 52W-Hoch", get: (r) => r.metrics.distHigh52wPct, render: (r) => fmtPct(r.metrics.distHigh52wPct), hideSm: true },
 };
 
@@ -148,5 +151,16 @@ function RemoveButton({ symbol }: { symbol: string }) {
     <button className="remove" title="Von Watchlist entfernen" aria-label={`${symbol} von Watchlist entfernen`} onClick={() => wl.remove(symbol)}>
       ✕
     </button>
+  );
+}
+
+/** Wahrscheinlichkeit „Kurs höher“; Farbe nach Abstand zur Basisrate aller Aktien. */
+function ProbCell({ p, base }: { p: number | null | undefined; base: number }) {
+  if (p == null) return <span className="muted">–</span>;
+  const d = (p - base) * 100;
+  return (
+    <span className={d >= 1.5 ? "pos strong" : d <= -1.5 ? "neg strong" : ""} title={`Basisrate aller Aktien: ${Math.round(base * 100)} %`}>
+      {Math.round(p * 100)} %
+    </span>
   );
 }

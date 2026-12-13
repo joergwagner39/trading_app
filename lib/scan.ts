@@ -12,6 +12,8 @@ export type ScanRow = {
   signal: Signal;
   score: number;
   metrics: Metrics;
+  p10: number | null; // Wahrscheinlichkeit „höher in 10 Handelstagen“
+  p20: number | null;
 };
 
 export type ScanResult = { rows: ScanRow[]; failed: string[]; demo: boolean; at: string; etf?: { symbol: string; name: string; source: string } | null };
@@ -25,7 +27,7 @@ export async function scan(symbols: string[], maxAgeMs = 15 * 60_000): Promise<S
       demo ||= h.demo;
       if (h.candles.length < 60) throw new Error("zu wenig Historie");
       const a = analyze(h.candles);
-      return { symbol: h.symbol, name: h.name, currency: h.currency, sector: sectorOf(h.symbol), signal: a.signal, score: a.score, metrics: a.metrics };
+      return { symbol: h.symbol, name: h.name, currency: h.currency, sector: sectorOf(h.symbol), signal: a.signal, score: a.score, metrics: a.metrics, p10: a.prob?.p10 ?? null, p20: a.prob?.p20 ?? null };
     } catch {
       failed.push(symbol);
       return null;

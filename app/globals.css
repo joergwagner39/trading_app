@@ -402,3 +402,25 @@ button.chip::before { display: none; }
   .bottomnav a span { font-size: 1.2rem; line-height: 1.2; }
   .bottomnav a.on { color: var(--accent); }
 }
+
+/* Muster-Wahrscheinlichkeit */
+.prob-rows { display: grid; gap: 12px; margin-bottom: 16px; }
+.prob-row { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; gap: 4px 12px; }
+.prob-row > small { grid-column: 2; color: var(--text-2); }
+.prob-bar { position: relative; display: flex; height: 28px; border-radius: 8px; overflow: hidden; font-size: 0.85rem; font-weight: 600; }
+.prob-bar span { display: flex; align-items: center; padding: 0 10px; white-space: nowrap; color: #fff; }
+.prob-bar .up { background: var(--up); }
+.prob-bar .down { background: var(--down); justify-content: flex-end; flex: 1; }
+.prob-bar .base { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: 0.6; }
+.levels { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.levels li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); font-size: 0.9rem; }
+.levels li.support { border-left: 3px solid var(--up); }
+.levels li.resistance { border-left: 3px solid var(--down); }
+.levels li.price { background: none; justify-content: center; color: var(--text-2); font-size: 0.8rem; }
+.levels .num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.prob-details { margin-top: 16px; }
+.prob-details summary { cursor: pointer; font-weight: 600; }
+.prob-details table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+.prob-details th, .prob-details td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.prob-details th:first-child, .prob-details td:first-child { text-align: left; white-space: normal; }
+.prob-details .table-wrap { overflow-x: auto; }

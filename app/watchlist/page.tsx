@@ -7,6 +7,7 @@ import ScanTable from "@/components/ScanTable";
 import { fmtPct } from "@/lib/format";
 import DemoNote from "@/components/DemoNote";
 import SearchBox from "@/components/SearchBox";
+import TvListSync from "@/components/TvListSync";
 import type { Light } from "@/lib/valuation";
 import { useEffect, useState } from "react";
 
@@ -39,6 +40,9 @@ export default function WatchlistPage() {
           <p className="muted">{wl.list.length} Werte · gespeichert auf diesem Gerät</p>
         </div>
         <ImportExport />
+      </div>
+      <div className="tvsync-wrap">
+        <TvListSync onDone={setToast} />
       </div>
 
       <div className="add-row">

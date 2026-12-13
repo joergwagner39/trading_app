@@ -557,3 +557,13 @@ h3 { font-size: 0.72rem; color: var(--accent-2); letter-spacing: 0.08em; }
 @media (max-width: 640px) {
   .bottomnav a { font-size: 0.6rem; }
 }
+
+/* TradingView-Austausch */
+.tvsync-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.tvsync-wrap .btn.on { border-color: var(--accent); color: var(--accent); }
+.tvsync { width: 100%; margin-bottom: 0; }
+.tvsync textarea { width: 100%; margin: 8px 0; padding: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); font: inherit; font-size: 0.85rem; }
+.tvsync input[type="file"] { font-size: 0.85rem; max-width: 100%; }
+.tvsync .steps { margin: 0 0 10px; padding-left: 18px; }
+.tvsync .symlist { word-break: break-word; margin-top: 8px; }
+.btn:disabled { opacity: 0.5; cursor: default; }

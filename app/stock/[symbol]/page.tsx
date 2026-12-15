@@ -11,6 +11,7 @@ import WatchButton from "@/components/WatchButton";
 import DemoNote from "@/components/DemoNote";
 import FundamentalCard from "@/components/FundamentalCard";
 import ProbabilityCard from "@/components/ProbabilityCard";
+import SmzCard from "@/components/SmzCard";
 
 const TradingViewChart = dynamic(() => import("@/components/TradingViewChart"), { ssr: false, loading: () => <div className="tv-chart skeleton" /> });
 const StockChart = dynamic(() => import("@/components/StockChart"), { ssr: false, loading: () => <div className="chart skeleton" /> });
@@ -121,6 +122,7 @@ export default function StockPage({ params }: { params: Promise<{ symbol: string
 
       {data.type !== "ETF" && data.type !== "INDEX" && data.type !== "CURRENCY" && data.type !== "CRYPTOCURRENCY" && data.type !== "FUTURE" && <FundamentalCard symbol={data.symbol} />}
       <PatternCard a={a} candles={data.candles} currency={cur} />
+      {a.smz && <SmzCard z={a.smz} price={m.price} currency={cur} />}
       {a.prob && <ProbabilityCard prob={a.prob} currency={cur} />}
       {data.type === "ETF" && <HoldingsCard symbol={data.symbol} />}
 

@@ -9,8 +9,9 @@ import { useWatchlist } from "@/lib/watchlist";
 import { LightDot, LIGHT_LABEL } from "./FundamentalCard";
 import type { Light } from "@/lib/valuation";
 import { STATS } from "@/lib/probability";
+import type { Smz } from "@/lib/smz";
 
-export type ColId = "fund" | "weight" | "sector" | "price" | "change" | "signal" | "trend" | "rsi" | "dist200" | "dist200w" | "adx" | "perf3m" | "perf6m" | "perf12m" | "high52" | "p20" | "p10";
+export type ColId = "fund" | "weight" | "sector" | "price" | "change" | "signal" | "trend" | "rsi" | "dist200" | "dist200w" | "adx" | "perf3m" | "perf6m" | "perf12m" | "high52" | "p20" | "p10" | "smz" | "smzDist" | "smzHigh";
 
 type Col = { id: ColId; label: string; get: (r: ScanRow) => number | null; render: (r: ScanRow) => React.ReactNode; hideSm?: boolean };
 
@@ -47,6 +48,9 @@ const COLS: Record<ColId, Col> = {
   perf12m: { id: "perf12m", label: "12 M", get: (r) => r.metrics.perf12m, render: (r) => <span className={tone(r.metrics.perf12m)}>{fmtPct(r.metrics.perf12m, 0)}</span>, hideSm: true },
   p20: { id: "p20", label: "Chance ↑ 20T", get: (r) => r.p20 ?? null, render: (r) => <ProbCell p={r.p20} base={STATS.horizons["20"].base} /> },
   p10: { id: "p10", label: "Chance ↑ 10T", get: (r) => r.p10 ?? null, render: (r) => <ProbCell p={r.p10} base={STATS.horizons["10"].base} />, hideSm: true },
+  smz: { id: "smz", label: "Smart Money Zone", get: (r) => (r.smz ? ZONE_ORDER[r.smz.zone] : null), render: (r) => <SmzCell z={r.smz} cur={r.currency} /> },
+  smzDist: { id: "smzDist", label: "bis Zone", get: (r) => (r.smz && r.smz.zone !== "gescheitert" ? r.smz.distPct : null), render: (r) => (r.smz && r.smz.zone !== "gescheitert" ? (r.smz.distPct > 0 ? fmtPct(-r.smz.distPct, 1) : <b className="pos">in Zone</b>) : <span className="muted">–</span>) },
+  smzHigh: { id: "smzHigh", label: "Swing High → Low", get: (r) => (r.smz ? (r.smz.low / r.smz.high - 1) * 100 : null), render: (r) => (r.smz ? <span className="smz-swing" title={`Swing High ${r.smz.highDate} · Swing Low ${r.smz.lowDate}`}>{fmtNum(r.smz.high)} → {fmtNum(r.smz.low)}</span> : "–"), hideSm: true },
   high52: { id: "high52", label: "vom 52W-Hoch", get: (r) => r.metrics.distHigh52wPct, render: (r) => fmtPct(r.metrics.distHigh52wPct), hideSm: true },
 };
 
@@ -161,6 +165,22 @@ function ProbCell({ p, base }: { p: number | null | undefined; base: number }) {
   return (
     <span className={d >= 1.5 ? "pos strong" : d <= -1.5 ? "neg strong" : ""} title={`Basisrate aller Aktien: ${Math.round(base * 100)} %`}>
       {Math.round(p * 100)} %
+    </span>
+  );
+}
+
+const ZONE_ORDER: Record<Smz["zone"], number> = { smz: 3, ibz: 2, darüber: 1, gescheitert: 0 };
+
+/** Lage zur Smart Money Zone: Zonenname plus Preisbereich. */
+function SmzCell({ z, cur }: { z: Smz | null; cur: string }) {
+  if (!z) return <span className="muted">–</span>;
+  const range =
+    z.zone === "smz" ? `${fmtNum(z.smzBot)} – ${fmtNum(z.mid)}` : `${fmtNum(z.mid)} – ${fmtNum(z.ibzTop)}`;
+  const title = `Institutional Buy Zone ${fmtNum(z.mid)} – ${fmtNum(z.ibzTop)} ${cur} · Smart Money Zone ${fmtNum(z.smzBot)} – ${fmtNum(z.mid)} ${cur} · Stop unter ${fmtNum(z.smzBot)}`;
+  if (z.zone === "gescheitert") return <span className="smz-tag dead" title={title}>gescheitert</span>;
+  return (
+    <span className={`smz-tag ${z.zone}`} title={title}>
+      <b>{z.zone === "smz" ? "Smart Money" : z.zone === "ibz" ? "Institutional" : "IBZ"}</b> {range}
     </span>
   );
 }

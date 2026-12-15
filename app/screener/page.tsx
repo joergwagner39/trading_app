@@ -8,7 +8,7 @@ import ScanTable from "@/components/ScanTable";
 import DemoNote from "@/components/DemoNote";
 import { useWatchlist } from "@/lib/watchlist";
 
-type Tab = "trend" | "sma200" | "sma200w" | "rsi" | "chance";
+type Tab = "trend" | "sma200" | "sma200w" | "rsi" | "chance" | "smz";
 type Source = UniverseId | "watchlist";
 
 const TABS: { id: Tab; label: string; desc: string }[] = [
@@ -16,6 +16,7 @@ const TABS: { id: Tab; label: string; desc: string }[] = [
   { id: "sma200", label: "An der 200-Tage-Linie", desc: "Aktien, die bis zu ±{band} % um ihre 200-Tage-Linie notieren – oft wichtige Unterstützung bzw. Widerstand." },
   { id: "sma200w", label: "An der 200-Wochen-Linie", desc: "Aktien, die bis zu ±{band200w} % um ihre 200-Wochen-Linie notieren – sehr langfristige Unterstützung, oft gute Einstiegszone bei Qualitätsaktien. Benötigt knapp 4 Jahre Kurshistorie." },
   { id: "rsi", label: "RSI unter 30", desc: "Überverkaufte Aktien (RSI 14 unter {rsi}). Besonders interessant, wenn der langfristige Trend (über SMA 200) intakt ist." },
+  { id: "smz", label: "Smart Money Zone", desc: "Smart Money Zones nach Peter DiCarlo: Fib vom Swing Low zum jüngsten bedeutenden Swing High. Institutional Buy Zone 0,618–0,786, Smart Money Zone 0,786–0,826, Stop darunter. Gezeigt: Aktien in der Zone oder bis {smz} % darüber." },
   { id: "chance", label: "Muster-Chance", desc: "Erkannte Chartmuster, Kerzen und Unterstützungen der letzten 5 Tage, kombiniert zur historischen Wahrscheinlichkeit, dass der Kurs in 20 (bzw. 10) Handelstagen höher steht. Statistik über 10 Jahre – keine Prognose." },
 ];
 
@@ -27,6 +28,7 @@ export default function ScreenerPage() {
   const [band200w, setBand200w] = useState(5);
   const [sector, setSector] = useState("");
   const [rsiMax, setRsiMax] = useState(30);
+  const [smzBand, setSmzBand] = useState(10);
   const [onlyUp, setOnlyUp] = useState(false);
   // ETF, dessen Positionen gerade angezeigt werden (z. B. XLK)
   const [holdingsOf, setHoldingsOf] = useState<string | null>(null);
@@ -68,6 +70,7 @@ export default function ScreenerPage() {
   if (tab === "sma200") rows = all.filter((r) => r.metrics.distSma200Pct != null && Math.abs(r.metrics.distSma200Pct) <= band);
   if (tab === "sma200w") rows = all.filter((r) => r.metrics.distSma200wPct != null && Math.abs(r.metrics.distSma200wPct) <= band200w);
   if (tab === "chance") rows = all.filter((r) => r.p20 != null && (!onlyUp || (r.metrics.distSma200Pct ?? -1) > 0));
+  if (tab === "smz") rows = all.filter((r) => r.smz != null && r.smz.zone !== "gescheitert" && r.smz.distPct <= smzBand && (!onlyUp || (r.metrics.distSma200Pct ?? -1) > 0));
   if (tab === "rsi") rows = all.filter((r) => r.metrics.rsi14 != null && r.metrics.rsi14 < rsiMax && (!onlyUp || (r.metrics.distSma200Pct ?? -1) > 0));
 
   const t = TABS.find((x) => x.id === tab)!;
@@ -77,7 +80,7 @@ export default function ScreenerPage() {
       <div className="page-head">
         <div>
           <h1>Screener</h1>
-          <p className="muted">{t.desc.replace("{band}", String(band)).replace("{band200w}", String(band200w)).replace("{rsi}", String(rsiMax))}</p>
+          <p className="muted">{t.desc.replace("{band}", String(band)).replace("{band200w}", String(band200w)).replace("{rsi}", String(rsiMax)).replace("{smz}", String(smzBand))}</p>
         </div>
       </div>
 
@@ -127,6 +130,12 @@ export default function ScreenerPage() {
           <label>
             RSI unter {rsiMax}
             <input type="range" min={15} max={45} step={5} value={rsiMax} onChange={(e) => setRsiMax(+e.target.value)} />
+          </label>
+        )}
+        {tab === "smz" && (
+          <label>
+            bis {smzBand} % über der Zone
+            <input type="range" min={0} max={30} step={1} value={smzBand} onChange={(e) => setSmzBand(+e.target.value)} />
           </label>
         )}
         {tab !== "sma200" && tab !== "sma200w" && (
@@ -188,6 +197,12 @@ export default function ScreenerPage() {
                 <button className="btn small" onClick={() => (setHoldingsOf(r.symbol), window.scrollTo({ top: 0 }))}>Aktien →</button>
               ) : undefined} rows={rows} cols={[...(holdingsOf && loaded.some((r) => r.weight != null) ? (["weight"] as const) : []), "sector", "price", "rsi", "dist200", "signal", "change", "perf3m"]} initialSort={{ col: "rsi", dir: 1 }}
               empty={`Aktuell keine Aktie mit RSI unter ${rsiMax}.`} />
+          )}
+          {tab === "smz" && (
+            <ScanTable rowAction={!holdingsOf && (source === "etf" || source === "etfeu") ? (r) => (
+                <button className="btn small" onClick={() => (setHoldingsOf(r.symbol), window.scrollTo({ top: 0 }))}>Aktien →</button>
+              ) : undefined} rows={rows} cols={[...(holdingsOf && loaded.some((r) => r.weight != null) ? (["weight"] as const) : []), "sector", "price", "smz", "smzDist", "smzHigh", "signal", "rsi", "trend"]} initialSort={{ col: "smzDist", dir: 1 }}
+              empty={`Keine Aktie in einer Smart Money Zone oder bis ${smzBand} % darüber.`} />
           )}
           {tab === "chance" && (
             <ScanTable rowAction={!holdingsOf && (source === "etf" || source === "etfeu") ? (r) => (

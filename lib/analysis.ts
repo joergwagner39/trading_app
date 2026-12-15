@@ -12,6 +12,7 @@ import {
 } from "./indicators.ts";
 import { detectPatterns, type Patterns } from "./patterns.ts";
 import { probability, type Probability } from "./probability.ts";
+import { smartMoneyZone, type Smz } from "./smz.ts";
 
 export type Signal = "stark-bullisch" | "bullisch" | "neutral" | "bärisch" | "stark-bärisch";
 export type Action = "aufstocken" | "halten" | "abwarten" | "nicht-aufstocken";
@@ -57,6 +58,7 @@ export type Analysis = {
   metrics: Metrics;
   patterns: Patterns;
   prob: Probability | null; // Wahrscheinlichkeit steigender Kurse aus der Musterstatistik
+  smz: Smz | null; // Smart Money Zones (DiCarlo) vom jüngsten bedeutenden Swing
 };
 
 /** Fasst Tageskerzen zu Wochen- bzw. Monatsschlusskursen zusammen. */
@@ -204,7 +206,7 @@ export function analyze(candles: Candle[]): Analysis {
 
   const patterns = detectPatterns(candles);
   const { action, actionText, buyZones, stopLoss } = buyAdvice(candles, m, score, patterns);
-  return { signal, score, reasons, action, actionText, buyZones, stopLoss, metrics: m, patterns, prob: probability(candles) };
+  return { signal, score, reasons, action, actionText, buyZones, stopLoss, metrics: m, patterns, prob: probability(candles), smz: smartMoneyZone(candles) };
 }
 
 function buyAdvice(candles: Candle[], m: Metrics, score: number, pat: Patterns) {

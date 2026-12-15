@@ -585,3 +585,21 @@ button.chip.chip-text::before { display: none; }
 .btn.sync-ok { color: var(--up); border-color: color-mix(in srgb, var(--up) 50%, var(--border)); }
 .btn.sync-bad { color: var(--flat); }
 .sync-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: 0.06em; color: var(--accent-2); }
+
+/* Smart Money Zones (DiCarlo) */
+.smz-tag { display: inline-flex; gap: 6px; align-items: baseline; white-space: nowrap; padding: 2px 8px; border-radius: var(--radius); font-size: 12px; }
+.smz-tag.ibz { background: rgba(41, 98, 255, 0.18); color: #9db4ff; }
+.smz-tag.smz { background: rgba(156, 39, 176, 0.22); color: #e1a8f0; }
+.smz-tag.darüber { color: var(--text-2); }
+.smz-tag.dead { color: var(--text-2); text-decoration: line-through; }
+.smz-swing { white-space: nowrap; }
+.smz-status { margin: 8px 0 12px; padding: 8px 12px; border-radius: var(--radius); background: var(--surface-2); }
+.smz-status.ibz { background: rgba(41, 98, 255, 0.18); }
+.smz-status.smz { background: rgba(156, 39, 176, 0.22); }
+.smz-status.dead { color: var(--text-2); }
+.smz-levels { list-style: none; margin: 0; padding: 0; }
+.smz-levels li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.smz-levels li > div { display: flex; flex-direction: column; }
+.smz-levels li .num { text-align: right; }
+.smz-levels li.ibz { background: rgba(41, 98, 255, 0.12); }
+.smz-levels li.smz { background: rgba(156, 39, 176, 0.16); }

@@ -16,6 +16,7 @@ import { OverlayPrimitive } from "./chartOverlay";
 import { buildOverlay, DEFAULT_LAYERS, type Layers } from "./overlayBuilder";
 
 const LAYER_LABELS: [keyof Layers, string][] = [
+  ["smz", "Smart Money Zones"],
   ["zones", "Unterstützung/Widerstand"],
   ["buy", "Kaufzonen"],
   ["fib", "Fibonacci"],

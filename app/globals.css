@@ -197,6 +197,7 @@ table.scan { width: 100%; border-collapse: collapse; }
 .chip.on { color: var(--text); background: var(--surface-2); }
 .chip.on::before { opacity: 1; }
 .chip-zones { --c: linear-gradient(90deg, var(--up) 50%, var(--down) 50%); }
+.chip-smz { --c: #7f9cff; }
 .chip-buy { --c: #f59e0b; }
 .chip-fib { --c: #a78bfa; }
 .chip-patterns { --c: var(--accent); }

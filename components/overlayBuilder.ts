@@ -1,10 +1,10 @@
 import type { Analysis } from "@/lib/analysis";
 import type { OverlayData, Poly, Rect, HLine, Tag } from "./chartOverlay";
 
-export type Layers = { zones: boolean; buy: boolean; fib: boolean; patterns: boolean; targets: boolean };
-export const DEFAULT_LAYERS: Layers = { zones: true, buy: true, fib: true, patterns: true, targets: true };
+export type Layers = { smz: boolean; zones: boolean; buy: boolean; fib: boolean; patterns: boolean; targets: boolean };
+export const DEFAULT_LAYERS: Layers = { smz: true, zones: true, buy: true, fib: true, patterns: true, targets: true };
 
-const C = { up: "#22c55e", down: "#f05252", buy: "#f59e0b", fib: "#a78bfa", tgt: "#38bdf8", flat: "#eab308" };
+const C = { ibz: "#2962ff", smz: "#b04fd0", up: "#22c55e", down: "#f05252", buy: "#f59e0b", fib: "#a78bfa", tgt: "#38bdf8", flat: "#eab308" };
 const a = (hex: string, alpha: number) => hex + Math.round(alpha * 255).toString(16).padStart(2, "0");
 const f = (v: number) => v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -18,6 +18,21 @@ export function buildOverlay(an: Analysis, n: number, L: Layers, labelBg?: strin
   const tags: Tag[] = [];
   const near = (p: number, d = 0.3) => Math.abs(p / price - 1) <= d;
   const scale: number[] = [];
+
+  // Smart Money Zones (DiCarlo): Fib vom Swing Low zum Swing High
+  if (L.smz && an.smz && an.smz.zone !== "gescheitert" && an.smz.highIdx < n) {
+    const z = an.smz;
+    const from = Math.min(z.sinceIdx, last);
+    rects.push({ from, to: last + 25, lo: z.mid, hi: z.ibzTop, fill: a(C.ibz, 0.22), stroke: a(C.ibz, 0.8), label: `Institutional Buy Zone ${f(z.mid)}–${f(z.ibzTop)}`, labelColor: "#7f9cff", labelAlign: "left" });
+    rects.push({ from, to: last + 25, lo: z.smzBot, hi: z.mid, fill: a(C.smz, 0.32), stroke: a(C.smz, 0.9), label: `Smart Money Zone ${f(z.smzBot)}–${f(z.mid)}`, labelColor: "#d58bf0", labelAlign: "left" });
+    if (z.lowIdx >= 0) {
+      polys.push({ pts: [{ i: z.lowIdx, p: z.low }, { i: z.highIdx, p: z.high }], color: a("#9aa4b2", 0.6), width: 1, dashed: true });
+      tags.push({ i: z.highIdx, p: z.high, text: `Swing High ${f(z.high)}`, color: "#9aa4b2" });
+      tags.push({ i: z.lowIdx, p: z.low, text: `Swing Low ${f(z.low)}`, color: "#9aa4b2", below: true });
+    }
+    if (near(z.ibzTop, 0.35)) scale.push(z.ibzTop);
+    if (near(z.smzBot, 0.35)) scale.push(z.smzBot);
+  }
 
   if (L.targets) {
     an.patterns.targets.forEach((t, k) => {

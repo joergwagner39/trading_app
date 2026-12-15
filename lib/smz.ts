@@ -24,6 +24,10 @@ export type Smz = {
   distPct: number;
   /** Seit wann die Zone gilt (erster Schluss über 0,618 nach dem Swing Low). */
   since: string;
+  /** Kerzen-Indizes (0 = erste Kerze) für das Einzeichnen im Chart */
+  highIdx: number;
+  lowIdx: number;
+  sinceIdx: number;
 };
 
 type Opts = { dev?: number; sig?: number; win?: number };
@@ -94,5 +98,5 @@ export function smartMoneyZone(candles: Candle[], opts: Opts = {}): Smz | null {
   const px = C(0);
   const zone: SmzZone = failed || px < smzBot ? "gescheitert" : px > ibzTop ? "darüber" : px > mid ? "ibz" : "smz";
   const distPct = zone === "darüber" ? (px / ibzTop - 1) * 100 : 0;
-  return { high, highDate: T(h), low, lowDate: T(l), ibzTop, mid, smzBot, zone, distPct, since: T(start) };
+  return { high, highDate: T(h), low, lowDate: T(l), ibzTop, mid, smzBot, zone, distPct, since: T(start), highIdx: bi - h, lowIdx: bi - l, sinceIdx: bi - start };
 }
